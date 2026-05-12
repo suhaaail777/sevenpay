@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="format-detection" content="telephone=no">
+    <title>sevenpay | Pro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --g-blue: #1a73e8;
+            --g-bg: #f8f9fa;
+            --g-card: #ffffff;
+            --g-text: #202124;
+            --g-sec: #5f6368;
+            --g-green: #1e8e3e;
+            --g-border: #dadce0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Google Sans', 'Roboto', sans-serif; }
+        body { 
+            background: #000; 
+            display: flex; 
+            justify-content: center; 
+            height: 100vh; 
+            height: 100dvh;
+            overflow: hidden; 
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .app-shell {
+            width: 100%; 
+            max-width: 420px; 
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            background: var(--g-bg); 
+            position: relative;
+            display: flex; 
+            flex-direction: column; 
+            box-shadow: 0 0 50px rgba(0,0,0,0.5);
+            overflow: hidden;
+        }
+
+        /* --- 1. PREMIUM SPLASH --- */
+        #splash {
+            position: absolute; inset: 0; background: #fff; z-index: 9999;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            transition: transform 0.8s cubic-bezier(0.77, 0, 0.175, 1);
+        }
+        .splash-logo {
+            width: 80px; height: 80px; background: var(--g-blue); border-radius: 22px;
+            display: flex; align-items: center; justify-content: center;
+            color: #fff; font-size: 42px; font-weight: 700; box-shadow: 0 12px 30px rgba(26,115,232,0.25);
+        }
+
+        /* --- 2. HOME INTERFACE --- */
+        .app-bar { 
+            padding: 12px 16px; 
+            padding: env(safe-area-inset-top, 12px) 16px;
+            background: #fff; 
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+            border-bottom: 1px solid #f1f1f1; 
+            min-height: 72px;
+        }
+        .search-pill { 
+            flex: 1; 
+            height: 48px; 
+            min-height: 44px;
+            background: #f1f3f4; 
+            border-radius: 24px; 
+            border: 1px solid var(--g-border); 
+            display: flex; 
+            align-items: center; 
+            padding: 0 16px; 
+            color: var(--g-sec); 
+            gap: 12px; 
+            font-size: 15px; 
+            font-size: clamp(14px, 4vw, 15px);
+        }
+        
+        .hero { 
+            padding: 20px 16px; 
+            padding: 20px clamp(12px, 4vw, 16px);
+            display: grid; 
+            grid-template-columns: repeat(4, 1fr); 
+            gap: 12px; 
+            gap: clamp(8px, 2vw, 12px);
+            background: #fff; 
+        }
+        .btn-circle { 
+            width: 60px; 
+            height: 60px; 
+            width: min(60px, 15vw);
+            height: min(60px, 15vw);
+            min-width: 44px;
+            min-height: 44px;
+            border-radius: 50%; 
+            border: 1px solid var(--g-border); 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 20px; 
+            font-size: clamp(16px, 4vw, 20px);
+            color: var(--g-blue); 
+            margin-bottom: 8px; 
+            margin-bottom: clamp(4px, 2vw, 8px);
+            transition: 0.1s; 
+            background: #fff; 
+            -webkit-tap-highlight-color: transparent;
+        }
+        .hero-item { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+        .hero-item:active .btn-circle { background: #e8f0fe; transform: scale(0.92); }
+        .hero-item span { 
+            font-size: 11px; 
+            font-size: clamp(10px, 3vw, 11px);
+            font-weight: 500; 
+            text-align: center; 
+            color: var(--g-text); 
+            line-height: 1.2;
+        }
+
+        /* --- 3. SUCCESS & RECEIPT --- */
+        #successView {
+            position: absolute; 
+            inset: 0; 
+            background: var(--g-blue); 
+            z-index: 5000;
+            display: none; 
+            flex-direction: column; 
+            align-items: center; 
+            padding-top: 60px;
+            padding-top: env(safe-area-inset-top, 60px);
+            color: #fff; 
+            overflow-y: auto; 
+            overflow-x: hidden;
+            height: 100vh;
+            height: 100dvh;
+        }
+
+        /* The Checkmark Physics */
+        .check-blob { 
+            width: 110px; 
+            height: 110px; 
+            width: min(110px, 25vw);
+            height: min(110px, 25vw);
+            background: rgba(255,255,255,0.2); 
+            border-radius: 50%; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 48px;
+            font-size: clamp(32px, 8vw, 48px);
+            transform: scale(0); 
+            transition: 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .check-blob.pop { transform: scale(1); }
+
+        .receipt-card {
+            width: 90%; 
+            width: min(90%, 350px);
+            background: #fff; 
+            border-radius: 28px; 
+            color: var(--g-text);
+            padding: 24px; 
+            padding: clamp(16px, 5vw, 24px);
+            margin: 30px 0; 
+            transform: translateY(40px); 
+            opacity: 0;
+            transition: 0.7s cubic-bezier(0.22, 1, 0.36, 1); 
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        }
+        .receipt-card.rise { transform: translateY(0); opacity: 1; }
+
+        .detail-line { display: flex; justify-content: space-between; margin-top: 16px; padding-top: 12px; border-top: 1px solid #f1f1f1; }
+        .d-label { font-size: 13px; color: var(--g-sec); }
+        .d-val { font-size: 13px; font-weight: 600; }
+
+        .action-btns { 
+            width: 90%; 
+            width: min(90%, 350px);
+            display: flex; 
+            gap: 12px; 
+            margin-bottom: 40px; 
+            margin-bottom: max(40px, env(safe-area-inset-bottom, 40px));
+        }
+        .s-btn { 
+            flex: 1; 
+            height: 50px; 
+            min-height: 44px;
+            border-radius: 25px; 
+            border: none; 
+            font-weight: 600; 
+            font-size: 15px; 
+            font-size: clamp(14px, 4vw, 15px);
+            cursor: pointer; 
+            -webkit-tap-highlight-color: transparent;
+        }
+        .s-btn.share { background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.4); }
+        .s-btn.done { background: #fff; color: var(--g-blue); }
+
+        /* --- 4. SHEET --- */
+        .mask { 
+            position: absolute; 
+            inset: 0; 
+            background: rgba(0,0,0,0.5); 
+            z-index: 2000; 
+            display: none; 
+            align-items: flex-end; 
+            padding-bottom: env(safe-area-inset-bottom, 0);
+        }
+        .sheet { 
+            width: 100%; 
+            background: #fff; 
+            border-radius: 28px 28px 0 0; 
+            padding: 24px; 
+            padding: clamp(16px, 5vw, 24px);
+            padding-bottom: max(24px, env(safe-area-inset-bottom, 24px));
+            transform: translateY(100%); 
+            transition: 0.3s cubic-bezier(0,0,0.2,1); 
+        }
+        .mask.active { display: flex; }
+        .mask.active .sheet { transform: translateY(0); }
+
+        .amt-wrap { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 35px 0; }
+        .amt-field { 
+            border: none; 
+            outline: none; 
+            font-size: 54px; 
+            font-size: clamp(32px, 8vw, 54px);
+            width: 180px; 
+            width: min(180px, 40vw);
+            text-align: center; 
+            font-weight: 400; 
+        }
+        .pay-cta { 
+            width: 100%; 
+            height: 54px; 
+            min-height: 48px;
+            background: var(--g-blue); 
+            color: #fff; 
+            border: none; 
+            border-radius: 27px; 
+            font-weight: 600; 
+            font-size: 16px; 
+            font-size: clamp(15px, 4vw, 16px);
+            box-shadow: 0 4px 12px rgba(26,115,232,0.3); 
+            -webkit-tap-highlight-color: transparent;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="app-shell">
+    
+    <div id="splash">
+        <div class="splash-logo">7</div>
+        <p style="margin-top:20px; font-weight:500; color:var(--g-sec); letter-spacing:0.5px;">sevenpay</p>
+    </div>
+
+    <div id="successView">
+        <div class="check-blob" id="tick"><i class="fas fa-check"></i></div>
+        <p style="font-size: 20px; font-weight: 400; margin-top: 10px;">Payment successful</p>
+        <h1 id="amtDisplay" style="font-size: 44px; margin-top: 8px;">₹0</h1>
+
+        <div class="receipt-card" id="receipt">
+            <div style="text-align: center; margin-bottom: 24px;">
+                <div style="width:50px; height:50px; background:#e8f0fe; color:var(--g-blue); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:600; margin:0 auto 12px;" id="recInitial">?</div>
+                <p style="font-weight: 600; font-size: 18px;" id="recName">Name</p>
+                <p style="font-size: 13px; color: var(--g-sec);">UPI ID: receiver@sevenpay</p>
+            </div>
+            
+            <div class="detail-line">
+                <span class="d-label">Transaction ID</span>
+                <span class="d-val" id="txId">---</span>
+            </div>
+            <div class="detail-line">
+                <span class="d-label">Date & Time</span>
+                <span class="d-val" id="txTime">---</span>
+            </div>
+            <div class="detail-line">
+                <span class="d-label">From</span>
+                <span class="d-val">SevenPay Wallet</span>
+            </div>
+        </div>
+
+        <div class="action-btns">
+            <button class="s-btn share" onclick="share()"><i class="fas fa-share-alt"></i> &nbsp;Share</button>
+            <button class="s-btn done" onclick="location.reload()">Done</button>
+        </div>
+    </div>
+
+    <header class="app-bar">
+        <i class="fas fa-bars" style="color:var(--g-sec)"></i>
+        <div class="search-pill"><i class="fas fa-search"></i> Pay friends & merchants</div>
+        <div style="width:34px; height:34px; border-radius:50%; background:#455a64; color:#fff; display:flex; align-items:center; justify-content:center; font-size:14px;">JD</div>
+    </header>
+
+    <div class="hero">
+        <div class="hero-item" onclick="openSheet('Rahul Sharma')">
+            <div class="btn-circle"><i class="fas fa-qrcode"></i></div>
+            <span>Scan QR</span>
+        </div>
+        <div class="hero-item" onclick="openSheet('Aarav Singh')">
+            <div class="btn-circle"><i class="fas fa-user-friends"></i></div>
+            <span>Contacts</span>
+        </div>
+        <div class="hero-item" onclick="openSheet('9876543210')">
+            <div class="btn-circle"><i class="fas fa-mobile-alt"></i></div>
+            <span>Number</span>
+        </div>
+        <div class="hero-item" onclick="openSheet('Seven Store')">
+            <div class="btn-circle"><i class="fas fa-university"></i></div>
+            <span>Bank</span>
+        </div>
+    </div>
+
+    <div class="mask" id="payMask" onclick="closeSheet()">
+        <div class="sheet" onclick="event.stopPropagation()">
+            <div style="width:36px; height:4px; background:#e0e0e0; margin:0 auto 24px; border-radius:2px;"></div>
+            <div style="display:flex; align-items:center; gap:12px;">
+                <div id="targetIcon" style="width:44px; height:44px; background:#e8f0fe; color:var(--g-blue); border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:600;">?</div>
+                <div>
+                    <p id="targetName" style="font-weight:600; color:var(--g-text);">Name</p>
+                    <p style="font-size:12px; color:var(--g-sec);">Banking via SevenPay UPI</p>
+                </div>
+            </div>
+            <div class="amt-wrap">
+                <span style="font-size: 32px;">₹</span>
+                <input type="number" id="amtIn" class="amt-field" placeholder="0">
+            </div>
+            <button id="payBtn" class="pay-cta" onclick="execute()">Pay Securely</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // 1. Bug Fix: Splash sequence
+    window.onload = () => {
+        setTimeout(() => {
+            document.getElementById('splash').style.transform = 'translateY(-100%)';
+        }, 1800);
+    };
+
+    function openSheet(name) {
+        document.getElementById('targetName').innerText = name;
+        document.getElementById('targetIcon').innerText = name[0];
+        document.getElementById('payMask').classList.add('active');
+        document.getElementById('amtIn').value = "";
+        document.getElementById('amtIn').focus();
+    }
+
+    function closeSheet() { document.getElementById('payMask').classList.remove('active'); }
+
+    // 2. Bug Fix: Prevent multiple clicks
+    let isProcessing = false;
+
+    function execute() {
+        if(isProcessing) return;
+        const val = document.getElementById('amtIn').value;
+        if(!val || val <= 0) return;
+
+        isProcessing = true;
+        document.getElementById('payBtn').innerText = "Processing...";
+        
+        setTimeout(() => {
+            closeSheet();
+            document.getElementById('successView').style.display = 'flex';
+            
+            // Animation sequence
+            setTimeout(() => {
+                document.getElementById('tick').classList.add('pop');
+                document.getElementById('amtDisplay').innerText = "₹" + val;
+                
+                // Set Receipt Data
+                document.getElementById('recName').innerText = document.getElementById('targetName').innerText;
+                document.getElementById('recInitial').innerText = document.getElementById('targetName').innerText[0];
+                document.getElementById('txId').innerText = "TXN" + Math.floor(Math.random()*10000000000);
+                document.getElementById('txTime').innerText = new Date().toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+
+                setTimeout(() => {
+                    document.getElementById('receipt').classList.add('rise');
+                    playChime();
+                }, 400);
+            }, 1000);
+        }, 800);
+    }
+
+    function playChime() {
+        try {
+            const ctx = new AudioContext();
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.connect(g); g.connect(ctx.destination);
+            o.frequency.setValueAtTime(523.25, ctx.currentTime);
+            o.frequency.exponentialRampToValueAtTime(1046.50, ctx.currentTime + 0.1);
+            g.gain.setTargetAtTime(0, ctx.currentTime + 0.1, 0.5);
+            o.start(); o.stop(ctx.currentTime + 0.4);
+        } catch(e) {}
+    }
+
+    function share() {
+        const text = `Sent ₹${document.getElementById('amtIn').value} to ${document.getElementById('recName').innerText} via SevenPay. Txn ID: ${document.getElementById('txId').innerText}`;
+        if(navigator.share) {
+            navigator.share({ title: 'SevenPay Receipt', text: text });
+        } else {
+            navigator.clipboard.writeText(text);
+            alert("Receipt copied to clipboard!");
+        }
+    }
+</script>
+
+</body>
+</html>
